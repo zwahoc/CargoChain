@@ -1,0 +1,71 @@
+# ============================================================
+# CargoChain — .gitignore
+# BMIS2003 Blockchain Application Development (TARUMT Y3S1)
+# ============================================================
+
+# --- Node / Truffle / npm ---
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json.bak
+
+# --- Truffle build artifacts ---
+build/
+.openzeppelin/
+
+# --- Solidity coverage ---
+coverage/
+coverage.json
+
+# --- Ganache local chain state ---
+ganache-data/
+ganache-data-*/
+*.ganache
+
+# --- Legacy local proof files (kept out of source control) ---
+uploads/
+
+# --- Environment & secrets ---
+.env
+.env.*
+!.env.example
+# Public fixtures for Vitest only
+!.env.test
+*.pem
+*.key
+secrets.json
+
+# Local diagnostics
+.diagnose/
+
+# --- IDE / OS ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Test runners ---
+.nyc_output/
+
+# --- Python (any helper scripts) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# --- Misc ---
+.cache/
+.tmp/
+tmp/
+.docs-tmp/

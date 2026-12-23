@@ -1,0 +1,56 @@
+{
+  "name": "cargochain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CargoChain — Decentralised escrow and milestone-based logistics tracking DApp on Ethereum (BMIS2003 TARUMT Y3S1).",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:all": "node scripts/dev-launcher.js",
+    "chain": "ganache --wallet.deterministic --server.host 127.0.0.1 --server.port 7545 --chain.chainId 1337 --chain.networkId 1337",
+    "build": "vite build",
+    "preview": "vite preview --port 8080",
+    "compile": "truffle compile",
+    "diagnose:profile": "node scripts/diagnose-profile.mjs",
+    "migrate": "truffle migrate --reset --network development && npm run seed:demo",
+    "seed:demo": "truffle exec scripts/seed-demo.js --network development",
+    "test:seed": "node --test scripts/demo-seed-accounts.test.js",
+    "test": "truffle test",
+    "test:frontend": "vitest run",
+    "test:server": "node --test server/config/environment.test.js server/services/proofUri.test.js server/services/proofKeyService.test.js server/services/ipfsProvider.test.js server/services/chainReader.test.js server/routes/proofs.test.js",
+    "smoke:ipfs": "node scripts/ipfs-smoke-check.mjs",
+    "server": "node server/index.js",
+    "start": "npm run dev:all"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@openzeppelin/contracts": "^5.4.0",
+    "@supabase/supabase-js": "^2.110.7",
+    "@truffle/hdwallet-provider": "^2.0.16",
+    "ethers": "^6.13.0",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-icons": "^5.7.0",
+    "react-router-dom": "^6.26.0",
+    "siwe": "^3.0.0",
+    "sonner": "^2.0.8",
+    "truffle": "^5.1.67"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@vitejs/plugin-react": "^5.2.0",
+    "dotenv": "^16.4.5",
+    "ganache": "^7.9.2",
+    "jsdom": "^25.0.1",
+    "vite": "^8.2.2",
+    "vitest": "^4.1.11"
+  },
+  "engines": {
+    "node": ">=22.12.0 <23.0.0"
+  },
+  "author": "@zwahoc, @Cstan0824, @Wa1tonGan, @melissa0619",
+  "license": "MIT"
+}

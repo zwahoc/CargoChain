@@ -1,0 +1,522 @@
+/* src/pages/MyShipments.module.css — CargoChain */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-bottom: var(--s-10);
+}
+
+/* ─── Toolbar (search + filters) ─────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: var(--s-2);
+  border-radius: var(--r-xl);
+}
+
+.searchWrap {
+  flex: 1;
+  min-width: 200px;
+  max-width: 320px;
+}
+
+/* ─── Filter pills ────────────────────────────────────────────── */
+.filterPills {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.pill:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.pill:active { transform: scale(0.96); }
+
+.pillActive {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  font-weight: var(--fw-semibold);
+}
+.pillActive:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #fff;
+}
+
+.pillCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 255, 255, 0.25);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.pill:not(.pillActive) .pillCount {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+@media (max-width: 800px) {
+  .toolbar { flex-direction: column; align-items: stretch; }
+  .searchWrap { max-width: 100%; min-width: 0; }
+  .filterPills {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding: 0 2px 2px;
+    scrollbar-width: thin;
+  }
+}
+
+@media (max-width: 640px) {
+  .table { min-width: 900px; }
+
+  .table th:first-child,
+  .table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    background: var(--bg-surface);
+    box-shadow: 1px 0 0 var(--border-soft);
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: calc(var(--z-sticky) + 1);
+    background: var(--bg-surface);
+    box-shadow: -1px 0 0 var(--border-soft);
+  }
+
+  .table tbody tr:hover td:first-child,
+  .table tbody tr:hover td:last-child { background: var(--bg-subtle); }
+}
+
+/* ─── Notice banner ───────────────────────────────────────────── */
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: var(--fs-sm);
+  padding: var(--s-3) var(--s-4);
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--text-primary);
+}
+.muted { color: var(--text-secondary); }
+
+/* ─── Table card ──────────────────────────────────────────────── */
+.tableCard {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.loadingState {
+  padding: var(--s-8);
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: var(--fs-sm);
+}
+
+/* The header owns the desktop connection/create action. Keep the contextual
+   empty-state action available on smaller screens where the header action may
+   be out of view, and give the empty table a calmer desktop balance. */
+@media (min-width: 768px) {
+  .emptyState {
+    min-height: 248px;
+    box-sizing: border-box;
+    justify-content: center;
+  }
+
+  .disconnectedEmptyAction { display: none; }
+}
+
+.skeletonRow td { height: 72px; }
+.skeletonRoute,
+.skeletonNextAction,
+.skeletonDeadline {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.skeletonRoute {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.skeletonRoute > :last-child { grid-column: 1 / -1; }
+
+.tableWrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+/* ─── Table ───────────────────────────────────────────────────── */
+.table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+
+.table th {
+  padding: 14px 16px;
+  text-align: left;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+/* Keep the guidance column useful without allowing secondary copy to make
+   shipment rows unexpectedly tall. */
+.table th:nth-child(6),
+.table td:nth-child(6) {
+  width: 156px;
+  max-width: 156px;
+}
+
+.table td {
+  padding: 14px 16px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.table tbody tr:last-child td { border-bottom: 0; }
+
+/* Row hover + click */
+.row {
+  cursor: pointer;
+  transition-property: background-color;
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease);
+}
+.row:hover { background: var(--bg-subtle); }
+.row:active { background: rgba(37, 99, 235, 0.03); }
+.row:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+/* ─── Cell styles ─────────────────────────────────────────────── */
+.idCell {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-soft);
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  display: inline-block;
+}
+
+.routeCell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+}
+.routeArrow { color: var(--text-muted); font-size: var(--fs-xs); margin: 0 6px; }
+
+.relationship {
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+}
+
+.milestoneCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.milestoneLabel {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.milestoneEmpty {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.numCell {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.deadlineCell { display: flex; flex-direction: column; gap: 1px; }
+.deadlineMain {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.deadlineSub {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.statusCell {
+  display: flex;
+  min-width: 104px;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.nextActionCell {
+  display: flex;
+  max-width: 156px;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.nextActionLabel {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextActionDetail {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-wrap: pretty;
+}
+
+.actionCell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 184px;
+  gap: var(--s-2);
+  flex-wrap: nowrap;
+}
+
+/* ─── Icon action buttons ─────────────────────────────────────── */
+.iconBtn {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.iconBtn svg { width: 17px; height: 17px; }
+.iconBtn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  border-color: var(--border-soft);
+}
+.iconBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.iconBtn:active { transform: scale(0.96); }
+
+.chevBtn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: rgba(37, 99, 235, 0.15);
+}
+
+.shipmentChatButton {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  padding: 0;
+}
+
+.shipmentChatButton :global(svg) { width: 17px; height: 17px; }
+
+.editBtn,
+.historyBtn {
+  border-color: var(--border);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-border);
+}
+
+.editBtn:hover,
+.historyBtn:hover {
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--border));
+  background: var(--bg-subtle);
+  box-shadow: var(--shadow-border-hover);
+}
+
+.historyClose:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ─── Carrier proposal history modal ─────────────────────────── */
+.historyOverlay {
+  position: fixed;
+  z-index: var(--z-modal);
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: rgba(15, 23, 42, 0.44);
+}
+
+.historyModal {
+  width: min(100%, 600px);
+  max-height: min(720px, calc(100vh - (var(--s-4) * 2)));
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.06),
+    0 8px 24px rgba(15, 23, 42, 0.10),
+    0 32px 64px rgba(15, 23, 42, 0.14);
+}
+
+.historyModalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-bottom: 1px solid var(--border-soft);
+}
+.historyKicker {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.historyModalHeader h2 { margin: 0; font-size: var(--fs-xl); text-wrap: balance; }
+.historyModalHeader p { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--fs-sm); text-wrap: pretty; }
+
+.historyClose {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+.historyClose svg { width: 20px; height: 20px; }
+.historyClose:hover { background: var(--bg-subtle); color: var(--text-primary); border-color: var(--border); }
+.historyClose:active { transform: scale(0.96); }
+
+.historyModalBody { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s-4) var(--s-5) var(--s-5); }
+.historyIntro { margin: 0 0 var(--s-4); color: var(--text-secondary); font-size: var(--fs-sm); text-wrap: pretty; }
+.historyProposalList { display: grid; gap: var(--s-3); }
+.historyProposalCard {
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+.historyProposalHead { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.historyProposalHead > div { display: grid; gap: 3px; }
+.historyProposalHead span { color: var(--text-secondary); font-size: var(--fs-xs); font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: 0.04em; }
+.historyProposalHead strong { color: var(--text-primary); font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.historyMilestoneList { display: grid; gap: var(--s-2); margin: var(--s-4) 0 0; padding: 0; list-style: none; }
+.historyMilestoneList li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); color: var(--text-primary); font-size: var(--fs-sm); }
+.historyMilestoneList strong { font-variant-numeric: tabular-nums; }
+.historyMilestoneIndex { display: grid; width: 24px; height: 24px; place-items: center; border-radius: var(--r-pill); background: var(--bg-surface); color: var(--text-secondary); font-size: var(--fs-xs); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.historyRejectionNote {
+  margin-top: var(--s-4);
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--danger-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 24%, transparent);
+}
+.historyRejectionNote span { color: var(--danger); font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: 0.04em; text-transform: uppercase; }
+.historyRejectionNote p { margin: var(--s-2) 0 0; color: var(--text-primary); font-size: var(--fs-sm); line-height: 1.5; overflow-wrap: anywhere; text-wrap: pretty; }
+.historyProposalActions { display: flex; justify-content: flex-end; margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--border-soft); }
+
+@media (max-width: 560px) {
+  .historyOverlay { padding: var(--s-2); }
+  .historyModal { max-height: calc(100vh - (var(--s-2) * 2)); border-radius: var(--r-lg); }
+  .historyModalHeader,
+  .historyModalBody { padding-left: var(--s-4); padding-right: var(--s-4); }
+}

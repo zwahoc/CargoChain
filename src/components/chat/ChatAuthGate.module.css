@@ -1,0 +1,129 @@
+.gatedWorkspace {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  isolation: isolate;
+}
+
+.preview {
+  height: 100%;
+  filter: blur(8px);
+  opacity: 0.64;
+  pointer-events: none;
+  user-select: none;
+}
+
+.preview > * { height: 100%; }
+
+.previewFallback {
+  min-height: 360px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  background: var(--bg-surface);
+}
+
+.overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: var(--z-sticky);
+  display: flex;
+  min-width: min(240px, calc(100% - 32px));
+  align-items: center;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  box-shadow: var(--shadow-lg);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.overlayIcon {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: var(--r-md);
+}
+
+.overlayIcon svg { width: 22px; height: 22px; }
+.warning .overlayIcon { color: var(--warning); background: var(--warning-soft); }
+
+.overlayTitle,
+.overlayDescription {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  /* Keep every authentication stage optically centered in the complete
+     Messages workspace, independent of the preview columns underneath. */
+  .overlay {
+    width: min(400px, calc(100% - var(--s-10)));
+    min-width: 0;
+  }
+
+  .overlayTitle {
+    display: block;
+    margin: 0;
+    color: var(--text-primary);
+    font-size: var(--fs-lg);
+    line-height: var(--lh-tight);
+    text-wrap: balance;
+  }
+
+  .overlayDescription {
+    display: block;
+    max-width: 38ch;
+    margin: calc(var(--s-2) * -1) 0 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-normal);
+    text-wrap: pretty;
+  }
+}
+
+.action {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--primary);
+  border-radius: var(--r-md);
+  color: var(--text-inverse);
+  background: var(--primary);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition-property: background-color, border-color, box-shadow, transform;
+  transition-duration: var(--dur-1);
+  transition-timing-function: var(--ease);
+}
+
+.action:hover:not(:disabled) {
+  border-color: var(--primary-hover);
+  background: var(--primary-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.action:active:not(:disabled) { transform: scale(0.96); }
+.action:disabled { cursor: wait; opacity: 0.65; }
+
+.error {
+  max-width: 300px;
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-label);
+  text-wrap: pretty;
+}
+
+@media (max-width: 640px) {
+  .overlay { padding: var(--s-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action { transition-duration: 1ms; }
+}
